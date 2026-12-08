@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+venv/
+.venv/
+
+# Generated synthetic data (reproducible via scripts/generate_claims.py --seed)
+data/
+*.csv
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Logs / benchmark output
+*.log
+loadtest/*.html
+loadtest/*.csv
