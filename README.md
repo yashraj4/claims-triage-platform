@@ -103,7 +103,9 @@ backend/sql/        001_schema.sql (NUMERIC money, partial/trigram indexes)
 backend/app/        config, db, errors, models, schemas, bootstrap
 backend/app/api/    claims.py, reconciliations.py
 backend/app/services/  rules, triage, staging, reconciliation, ai_summary
-backend/tests/      107 pytest tests + verify_ground_truth.py
+backend/tests/      107 fast pytest tests + opt-in slow ground-truth test
+                    (test_ground_truth_slow.py, RUN_SLOW_TESTS=1) and the
+                    verify_ground_truth.py CLI, sharing tests/ground_truth.py
 frontend/src/       App.jsx, views/{ClaimsView,ReconciliationView}.jsx,
                     api.js, lib/format.js (string-only money formatting)
 loadtest/           run_locust.py (gevent-safe wrapper), locustfile.py, compare.py
@@ -117,13 +119,19 @@ BENCHMARKS.md       real before/after numbers and the bugs caught
 
 ```bash
 cd backend
-python -m pytest tests/ -q --ignore=tests/verify_ground_truth.py   # fast: 107 tests, ~15 s
-python tests/verify_ground_truth.py                                # slow: full 52k-row sweep
+python -m pytest tests/ -q --ignore=tests/verify_ground_truth.py   # fast: 107 passed, 4 skipped, ~15 s
+python tests/verify_ground_truth.py                                # slow: full sweep vs manifest
+
+# the same ground-truth check as an opt-in test (skipped by default):
+RUN_SLOW_TESTS=1 python -m pytest tests/test_ground_truth_slow.py -v
 ```
 
 The fixture reconciliation asserts **exact** discrepancy counts for 14 planted
 rows, so any change to classification or SQL that shifts a single row fails the
-suite. Summary tests pin `Settings` so no test ever touches the network.
+suite. Summary tests pin `Settings` so no test ever touches the network. The
+slow ground-truth test shares its comparison logic with
+`verify_ground_truth.py` (`tests/ground_truth.py`), so the CLI and the test
+cannot drift apart.
 
 ### Load test
 

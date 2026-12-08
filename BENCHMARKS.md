@@ -57,8 +57,10 @@ mismatched expected    803  actual    803  YES
 GROUND TRUTH VERIFIED: every planted anomaly found, no extras.
 ```
 
-Test suite: **107 passed in ~14.5 s**
-(`cd backend; python -m pytest tests/ -q --ignore=tests/verify_ground_truth.py`).
+Test suite: **107 passed, 4 skipped in ~14.5 s**
+(`cd backend; python -m pytest tests/ -q --ignore=tests/verify_ground_truth.py`;
+the 4 skipped are the opt-in ground-truth tests — enable with `RUN_SLOW_TESTS=1`,
+they then pass in 2.9 s).
 
 ---
 
