@@ -31,6 +31,14 @@ class Settings:
     # Sanity cap for a single claim amount (flagged, not rejected).
     amount_sanity_cap: str = field(default_factory=lambda: os.getenv("AMOUNT_SANITY_CAP", "100000000.00"))
 
+    # Parallel query workers per node for app connections.  Measured on this
+    # workload (see BENCHMARKS.md): `count(*)` over 150k claims ran in 63 ms
+    # with 2 workers vs 17 ms serial - on Windows the per-query process-launch
+    # cost dominates, and the hot queries are small index scans that do not
+    # parallelize well.  Set DB_PARALLEL_WORKERS to override (e.g. -1 = server
+    # default, useful on Linux where the trade-off is the opposite).
+    db_parallel_workers: int = field(default_factory=lambda: _int("DB_PARALLEL_WORKERS", 0))
+
     # Optional AI summary (Step D). Without a key the endpoint falls back to a
     # deterministic template summarizer - the raw discrepancy table never
     # depends on an LLM.

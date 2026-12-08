@@ -7,6 +7,7 @@ from typing import Iterator
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
+from sqlalchemy.event import listen
 from sqlalchemy.orm import Session, sessionmaker
 
 from .config import settings
@@ -15,11 +16,21 @@ _engines: dict[str, Engine] = {}
 _factories: dict[str, sessionmaker[Session]] = {}
 
 
+def _apply_session_settings(dbapi_connection, _record) -> None:
+    """Per-connection tuning (see BENCHMARKS.md for the measurements)."""
+    workers = settings.db_parallel_workers
+    if workers >= 0:
+        with dbapi_connection.cursor() as cur:
+            cur.execute(f"SET max_parallel_workers_per_gather = {workers}")
+
+
 def get_engine(url: str | None = None) -> Engine:
     """One engine per URL (tests bind their own DB without clobbering the app)."""
     key = url or settings.database_url
     if key not in _engines:
-        _engines[key] = create_engine(key, pool_pre_ping=True, future=True)
+        engine = create_engine(key, pool_pre_ping=True, future=True)
+        listen(engine, "connect", _apply_session_settings)
+        _engines[key] = engine
     return _engines[key]
 
 

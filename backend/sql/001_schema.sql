@@ -63,11 +63,25 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_claims_idempotency_key
 CREATE INDEX IF NOT EXISTS idx_claims_status_submitted ON claims (status, submitted_at DESC);
 CREATE INDEX IF NOT EXISTS idx_claims_policy           ON claims (policy_id);
 CREATE INDEX IF NOT EXISTS idx_claims_loss_date        ON claims (loss_date);
+-- Default queue ordering is `ORDER BY submitted_at DESC` with no status filter,
+-- which (status, submitted_at) cannot serve - it forced a parallel seq scan +
+-- sort (81 ms on 150k rows, see BENCHMARKS.md).  This index makes the unfiltered
+-- first page an index scan.
+CREATE INDEX IF NOT EXISTS idx_claims_submitted ON claims (submitted_at DESC);
 -- Covering index for the reconciliation expected-settlement scan:
 --   WHERE status = 'APPROVED' AND amount_claimed > 0 AND load_notes = ''
 CREATE INDEX IF NOT EXISTS idx_claims_approved_settlement_scan
     ON claims (claim_id) INCLUDE (amount_claimed, loss_date, policy_id, submitted_at)
     WHERE status = 'APPROVED';
+
+-- Substring search (`q=` filter uses ILIKE '%term%') cannot use a btree; a
+-- trigram GIN index turns the 181 ms parallel seq scan into a bitmap scan.
+-- Requires the pg_trgm extension (bundled with PostgreSQL).
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX IF NOT EXISTS idx_claims_claim_id_trgm
+    ON claims USING gin (claim_id gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_claims_policy_id_trgm
+    ON claims USING gin (policy_id gin_trgm_ops);
 
 -- ---------------------------------------------------------------------
 -- Claim events: append-only status history (incl. invalid transitions
