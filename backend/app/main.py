@@ -24,9 +24,8 @@ def create_app() -> FastAPI:
         title="Claims Triage & Settlement Reconciliation API",
         version=API_VERSION,
         description=(
-            "Deterministic triage + SQL reconciliation. Money math and "
-            "pass/fail checks are rule- and SQL-driven; the optional AI "
-            "summary endpoint only rephrases what the rules found."
+            "Claims intake, deterministic triage, and settlement "
+            "reconciliation."
         ),
     )
     app.logger = logger  # used by the unhandled-error handler

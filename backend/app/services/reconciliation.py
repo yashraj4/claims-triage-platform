@@ -1,21 +1,16 @@
 """Settlement reconciliation engine.
 
-Design (matches the guardrails in the README):
-
-* Money math is NUMERIC in Postgres and Decimal in Python - never float.
+* Money math is NUMERIC in Postgres and Decimal in Python, never float.
   The per-row query computes `delta = s.amount_paid - cl.amount_claimed` in
   SQL; the pure `classify_settlement_row` function applies the documented
   thresholds to that Decimal delta and is unit-tested directly.
-* The run is executed in chunks (configurable, default 10k rows) so we get
-  real per-chunk latency samples -> p50/p95/p99 batch-execution metrics.
-* Duplicate detection is a single full-scope window query (a pair split
-  across chunks must still be detected); every other check is per-row.
+* The run executes in chunks (configurable, default 10k rows) so we get real
+  per-chunk latency samples: p50/p95/p99 batch-execution metrics.
+* Duplicate detection is a single full-scope window query (a pair split across
+  chunks must still be detected); every other check is per-row.
 * MISSING_SETTLEMENT (approved claim never paid) is claim-level and only
-  evaluated for unscoped runs - a single-batch run cannot know which claims
-    that batch was supposed to cover.
-
-Discrepancy classification is deterministic; the optional AI summary endpoint
-only *reads* what this module wrote.
+  evaluated for unscoped runs; a single-batch run cannot know which claims that
+  batch was supposed to cover.
 """
 
 from __future__ import annotations

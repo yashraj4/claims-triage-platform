@@ -1,7 +1,7 @@
-# BENCHMARKS & Debugging Log
+# Benchmarks
 
-Every number below was measured on this machine (Windows, PostgreSQL 17,
-local 127.0.0.1, `claims_qa` loaded with 602,330 rows). Nothing is estimated.
+All numbers were measured on this machine (Windows, PostgreSQL 17, local
+127.0.0.1, `claims_qa` loaded with 602,330 rows).
 
 Reproduce with:
 
@@ -33,10 +33,11 @@ Generator: `python scripts/generate_claims.py --claims 150000 --policies 2000 --
 
 ---
 
-## 2. Correctness gate (the number that matters)
+## 2. Ground truth
 
-`python backend/tests/verify_ground_truth.py` — full unscoped reconciliation over
-52,519 settlement rows compared against `data/anomalies_manifest.json`:
+`python backend/tests/verify_ground_truth.py` runs a full unscoped
+reconciliation over 52,519 settlement rows and compares it against
+`data/anomalies_manifest.json`:
 
 ```
 type                      expected    actual  ok
@@ -64,7 +65,7 @@ they then pass in 2.9 s).
 
 ---
 
-## 3. Bugs actually caught while building (with the evidence)
+## 3. Bugs found during development
 
 ### 3.1 `COPY` died on `load_notes NOT NULL`
 
@@ -113,26 +114,26 @@ misscid claims with another settlement row: 0 []
 
 ### 3.4 Frontend summary card stuck on "Generating…"
 
-`useState({ loading: true })` with no request fired on mount → the button was
+`useState({ loading: true })` with no request fired on mount, so the button was
 permanently disabled. Fixed to `loading: false` in both the initial state and
 the `runId` reset effect. Verified in the browser: button reads `Generate`,
 click returns `deterministic fallback · 77 words`.
 
-### 3.5 The AI key in this environment is dead (not a code bug)
+### 3.5 The API key in this environment is expired (not a code bug)
 
 ```
 401 {"error": {"message": "Incorrect API key provided: sk-proj-****...K6kA"}}
 ```
 
 Verified independently with a raw `urllib` call to `api.openai.com` — same 401.
-The endpoint behaved exactly as designed: returned a deterministic fallback
-summary (77 words, all aggregates correct) with
+The endpoint returned a deterministic fallback summary (77 words, all
+aggregates correct) with
 `warnings: ["llm_unavailable: HTTPStatusError: ... 401 Unauthorized ..."]`,
-and the UI shows the `deterministic fallback` badge. The raw discrepancy table
-never depended on the LLM. Tests monkeypatch `ai_summary.settings`, so no test
-touches the network.
+and the UI shows the `deterministic fallback` badge. The discrepancy table
+itself is produced without any provider call. Tests monkeypatch
+`ai_summary.settings`, so no test touches the network.
 
-### 3.6 Load-test harness bugs (mine, not the server's)
+### 3.6 Load-test harness bugs
 
 * `import locust` directly → `RecursionError` on this machine. gevent must
   monkey-patch the stdlib first. **Fix**: `loadtest/run_locust.py` does
@@ -296,14 +297,14 @@ work — a single idle run is 2,339 ms (§5).
 
 ---
 
-## 7. What was *not* changed (and why)
+## 7. Changes considered and rejected
 
 * **Deep `OFFSET` pagination** — measured 2 ms in isolation (§4.4); the
   observed latency was contention, so no keyset-pagination rewrite.
-* **Exact `count(*)` on every page** — kept for correct "page N of M" display;
-  with §4.3 applied it costs ~17 ms.
-* **Chunked reconciliation → single set-based SQL** — the chunked design is a
-  spec requirement (bounded memory, per-chunk percentiles) and already runs in
-  2.3 s.
-* **No AI in the money path** — the LLM sees only aggregate counts; every
+* **Dropping the exact `count(*)` on every page** — kept for correct
+  "page N of M" display; with §4.3 applied it costs ~17 ms.
+* **Replacing chunked reconciliation with one set-based SQL statement** — the
+  chunked design gives bounded memory and per-chunk percentiles, and already
+  runs in 2.3 s.
+* **Putting the LLM in the money path** — it sees only aggregate counts; every
   discrepancy row, delta, and pass/fail decision is SQL + `Decimal`.

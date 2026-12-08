@@ -18,9 +18,7 @@ export default function App() {
           <span className="topbar__logo">₹</span>
           <div>
             <h1>Claims Triage &amp; Settlement Reconciliation</h1>
-            <p className="muted">
-              deterministic rules + SQL own the money math · AI only summarizes
-            </p>
+            <p className="muted">Intake, triage, and settlement reporting</p>
           </div>
         </div>
         <nav className="tabs">
@@ -41,8 +39,7 @@ export default function App() {
       </main>
 
       <footer className="footer muted">
-        Money is NUMERIC(18,2) / Decimal end-to-end — amounts render as strings,
-        never floats.
+        All amounts in INR, stored as NUMERIC(18,2).
       </footer>
     </div>
   );

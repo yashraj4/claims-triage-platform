@@ -1,15 +1,15 @@
-"""Bounded AI summary endpoint support (Step D).
+"""Shift-summary endpoint support.
 
-The raw discrepancy table is always produced by deterministic SQL + rules.
-This module only *summarizes* what the rules already found:
+The discrepancy table is produced by reconciliation.py; this module turns its
+output into a short narrative:
 
-* the payload is aggregated counts + a handful of sample rows;
-* sample rows carry claim_id / settlement_id / amounts only - never
-  claimant_ref, names, or any raw PII;
-* all numbers are pre-computed by SQL and formatted as strings, so the LLM
-  rephrases them instead of doing money math;
+* the payload is aggregate counts plus a few sample rows;
+* sample rows carry claim_id / settlement_id / amounts only, never
+  claimant_ref or other PII;
+* all numbers are pre-computed by SQL and formatted as strings, so the
+  provider rephrases them rather than computing anything;
 * without an API key (or on any provider error) a deterministic template
-  summarizer produces the same shape from the same numbers.
+  produces the same shape from the same numbers.
 """
 
 from __future__ import annotations

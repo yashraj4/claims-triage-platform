@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Step A - Synthetic claims / settlement data generator with planted anomalies.
+"""Synthetic claims / settlement data generator with planted anomalies.
 
 Produces deterministic, reproducible CSV datasets plus a ground-truth manifest
 so tests can assert that the reconciliation engine finds *exactly* the anomalies

@@ -39,9 +39,8 @@ class Settings:
     # default, useful on Linux where the trade-off is the opposite).
     db_parallel_workers: int = field(default_factory=lambda: _int("DB_PARALLEL_WORKERS", 0))
 
-    # Optional AI summary (Step D). Without a key the endpoint falls back to a
-    # deterministic template summarizer - the raw discrepancy table never
-    # depends on an LLM.
+    # Optional narrative summary of a run. Without a key the endpoint falls
+    # back to a deterministic template; the report itself never needs it.
     ai_api_key: str = field(default_factory=lambda: os.getenv("AI_API_KEY", os.getenv("OPENAI_API_KEY", "")))
     ai_base_url: str = field(default_factory=lambda: os.getenv("AI_BASE_URL", "https://api.openai.com/v1"))
     ai_model: str = field(default_factory=lambda: os.getenv("AI_MODEL", "gpt-4o-mini"))

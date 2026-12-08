@@ -170,10 +170,9 @@ def get_report(
 
 @router.post("/reconciliations/{run_id}/summary", response_model=SummaryOut)
 def summarize(run_id: str, session: Session = Depends(get_session)):
-    """Bounded AI shift-summary (Step D).
+    """Narrative summary of a reconciliation run.
 
-    Deterministic discrepancy rows are the source of truth; this endpoint only
-    rephrases aggregates + PII-free sample rows.
+    Reads back what the run stored; never recomputes any figure.
     """
     try:
         result = summarize_run(session, run_id)

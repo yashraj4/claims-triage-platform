@@ -42,9 +42,8 @@ function SummaryCard({ runId }) {
         </button>
       </div>
       <p className="muted">
-        Optional AI summary. The discrepancy table above is always produced by
-        deterministic SQL — this only rephrases aggregates and never sees raw
-        PII.
+        Optional summary of this run. Numbers are computed by the report itself;
+        this only rewrites them as prose.
       </p>
       {state.error && (
         <div className="alert alert--error">
@@ -261,7 +260,7 @@ export default function ReconciliationView() {
             </div>
             <div className="breakdown">
               {Object.keys(counts).length === 0 && (
-                <p className="muted">No discrepancies found in this run. ✅</p>
+                <p className="muted">No discrepancies found in this run.</p>
               )}
               {Object.entries(counts).map(([type, n]) => {
                 const meta = discrepancyMeta(type);

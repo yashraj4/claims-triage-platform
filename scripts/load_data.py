@@ -7,7 +7,7 @@ settlement_records (staged through the SAME strict validator the API uses).
 Timing per table is printed so BENCHMARKS.md records real load numbers.
 
 Usage:
-    python scripts/generate_claims.py --claims 150000 --out data   # Step A
+    python scripts/generate_claims.py --claims 150000 --out data
     python scripts/load_data.py --data data
 """
 
